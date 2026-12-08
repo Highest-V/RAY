@@ -123,16 +123,16 @@ sbHookFrame:SetScript("OnEvent", function(self, event, addonName)
     end
 end)
 
--- Всплывающие подсказки с гарантированным выталкиванием на самый верхний слой
+-- Всплывающие подсказки с гарантированным выталкиванием поверх любых модальных окон
 function RAY_SetTooltip(widget, uText)
-    widget:SetScript("OnEnter", function(self) 
+    widget:HookScript("OnEnter", function(self) 
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT") 
         GameTooltip:SetText(uText, 1, 1, 1, nil, true) 
-        -- Динамически поднимаем подсказку над уровнем кнопки, на которую навели
-        GameTooltip:SetFrameLevel(self:GetFrameLevel() + 5)
+        GameTooltip:SetFrameStrata("TOOLTIP")
+        GameTooltip:SetFrameLevel(self:GetFrameLevel() + 30)
         GameTooltip:Show() 
     end)
-    widget:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    widget:HookScript("OnLeave", function() GameTooltip:Hide() end)
 end
 
 -- Перемещение окон (/raymove)

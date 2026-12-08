@@ -162,13 +162,31 @@ function RAY_Engine.ProcessSets(activeProfile, inCombat, currentZone, curTime, m
         for i = 1, #activeProfile.icds do
             local data = activeProfile.icds[i]
             if data and data.name ~= "" and RAY_Engine.CheckSubRules(data, inCombat, currentZone) then
-                local endTime = RAY_Engine.activeICDTimers[data.name:lower()]
-                if endTime and endTime > curTime then
-                    local remainingCD = endTime - curTime
-                    local _, alertWindow = tostring(data.seconds or "45"):match("([^/]+)/?([^/]*)")
-                    alertWindow = tonumber(alertWindow) or 10
-                    if remainingCD <= alertWindow then
-                        RAY_Engine.uniqueAlerts["RAY: КД " .. data.name .. " (" .. math.ceil(remainingCD) .. " сек)"] = true
+                if data.checkEquipped then
+                    local targetTrinket = data.name:lower():gsub("^%s*(.-)%s*$", "%1")
+                    local isEquipped = false
+                    for slotID = 13, 14 do
+                        local itemLink = GetInventoryItemLink("player", slotID)
+                        if itemLink then
+                            local itemName = GetItemInfo(itemLink)
+                            if itemName and itemName:lower() == targetTrinket then
+                                isEquipped = true
+                                break
+                            end
+                        end
+                    end
+                    if not isEquipped then
+                        RAY_Engine.uniqueAlerts["RAY: Не надет тринкет [" .. data.name .. "]!"] = true
+                    end
+                else
+                    local endTime = RAY_Engine.activeICDTimers[data.name:lower()]
+                    if endTime and endTime > curTime then
+                        local remainingCD = endTime - curTime
+                        local _, alertWindow = tostring(data.seconds or "45"):match("([^/]+)/?([^/]*)")
+                        alertWindow = tonumber(alertWindow) or 10
+                        if remainingCD <= alertWindow then
+                            RAY_Engine.uniqueAlerts["RAY: КД " .. data.name .. " (" .. math.ceil(remainingCD) .. " сек)"] = true
+                        end
                     end
                 end
             end

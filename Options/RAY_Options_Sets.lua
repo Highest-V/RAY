@@ -56,6 +56,7 @@ function RAY_Engine.InitSetsPage()
     local cbParty  = CreateModalCheckbox("В подземельях", "zoneParty", "Активировать проверку правила в подземельях на 5 человек.")
     local cbRaid   = CreateModalCheckbox("В рейдовых зонах", "zoneRaid", "Активировать проверку правила в рейдовых зонах.")
     local cbInvert = CreateModalCheckbox("Инвертировать логику", "invert", "Оповещать, если этот бафф/стойка НАХОДИТСЯ на вас.")
+    local cbCheckEquip = CreateModalCheckbox("Проверять наличие в слоте", "checkEquipped", "Оповещает, если указанный аксессуар не надет в один из слотов тринкетов. Полезно, чтобы не забыть переодеть тринкет.")
 
     -- Дополнительное поле для КД тринкетов (seconds) в модальном окне
     local icdEditLabel = modal:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall") icdEditLabel:SetPoint("TOPLEFT", 24, currentY - 10) icdEditLabel:SetText("Время КД / За сколько показать:")
@@ -120,8 +121,24 @@ function RAY_Engine.InitSetsPage()
         cbRaid:SetChecked(data.zoneRaid == true)
         
         if storageKey == "buffs" then cbInvert:Show() else cbInvert:Hide() end
-        if cbInvert:IsShown() then cbInvert:SetChecked(data.invert == true) end        
-        if storageKey == "icds" then icdEditLabel:Show() icdEditBox:Show() icdEditBox:SetText(data.seconds or "45/5") else icdEditLabel:Hide() icdEditBox:Hide() end
+        if cbInvert:IsShown() then cbInvert:SetChecked(data.invert == true) end
+
+        if storageKey == "icds" then
+            cbCheckEquip:Show()
+            cbCheckEquip:SetChecked(data.checkEquipped == true)
+            if data.checkEquipped then
+                icdEditLabel:Hide()
+                icdEditBox:Hide()
+            else
+                icdEditLabel:Show()
+                icdEditBox:Show()
+                icdEditBox:SetText(data.seconds or "45/5")
+            end
+        else
+            cbCheckEquip:Hide()
+            icdEditLabel:Hide()
+            icdEditBox:Hide()
+        end
         
         modal:Show()
     end
@@ -171,7 +188,11 @@ function RAY_Engine.InitSetsPage()
             local displayNameText = type(data) == "table" and (data.name or "Ошибка") or tostring(data)
             if type(data) == "table" and data.invert then displayNameText = displayNameText .. " [Инверсия]" end
             if type(data) == "table" and data.isPetTracker then displayNameText = displayNameText .. " [Питомец]" end
-            btn:SetText(displayNameText .. (isIcd and (" ("..(data.seconds or "45/5")..")") or "")) btn:Show()
+            local suffix = ""
+            if isIcd then
+                suffix = data.checkEquipped and " [В слоте]" or (" (" .. (data.seconds or "45/5") .. ")")
+            end
+            btn:SetText(displayNameText .. suffix) btn:Show()
             
             if modal:IsShown() and modal.specNum == specNum and modal.storageKey == storageKey and modal.itemIndex == idx then btn.goldSelect:Show() else btn.goldSelect:Hide() end
         end
@@ -265,7 +286,7 @@ end
 
     BuildInputFieldBlock("Комплект экипировки:", "sets", "Введите ТОЧНОЕ название вашего комплекта вещей.", false, 0)
     BuildInputFieldBlock("Стойка / Бафф:", "buffs", "Обязательная аура, присутствие или стойка (например, 'Власть льда').", false, 1)
-    BuildInputFieldBlock("Прок триньки / КД:", "icds", "Введите имя баффа аксессуара для отслеживания его ICD.", true, 2)
+    BuildInputFieldBlock("Прок триньки / КД:", "icds", "Введите имя баффа аксессуара для отслеживания его ICD. Либо введите НАЗВАНИЕ тринкета для отслеживания его наличия в экипировке.", true, 2)
 end
 
 CreateSubPageBlock(1, -15, COLOR_SPEC1, "ПЕРВАЯ ВЕТКА (СПЕК 1)")
